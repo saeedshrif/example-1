@@ -421,6 +421,9 @@ animations = [{
 "speed": 7.0
 }]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qkdds"]
+size = Vector2(10, 7)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3q1si"]
 size = Vector2(15, 15)
 
@@ -432,6 +435,10 @@ sprite_frames = SubResource("SpriteFrames_3q1si")
 animation = &"Attak_R"
 frame = 1
 frame_progress = 0.8469982
+
+[node name="body" type="CollisionShape2D" parent="." unique_id=1772540501]
+position = Vector2(0, 4.5)
+shape = SubResource("RectangleShape2D_qkdds")
 
 [node name="Sond_Attak" type="AudioStreamPlayer2D" parent="." unique_id=701860072]
 stream = ExtResource("3_6t5aa")
