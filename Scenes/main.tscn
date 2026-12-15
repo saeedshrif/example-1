@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://b258ox7rmmbqy"]
+
+[ext_resource type="PackedScene" uid="uid://76tah1fxfu7a" path="res://Scenes/player.tscn" id="1_jjgbg"]
+[ext_resource type="PackedScene" uid="uid://cvys2q6baim14" path="res://Scenes/slime.tscn" id="2_bo1nx"]
+
+[node name="Main" type="Node2D" unique_id=2130570826]
+
+[node name="Player" parent="." unique_id=477500951 instance=ExtResource("1_jjgbg")]
+z_index = 1
+position = Vector2(540, 298)
+scale = Vector2(4, 4)
+
+[node name="Slime" parent="." unique_id=1193165984 instance=ExtResource("2_bo1nx")]
+position = Vector2(844, 347)

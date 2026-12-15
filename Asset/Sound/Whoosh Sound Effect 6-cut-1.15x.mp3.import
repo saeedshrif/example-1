@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://vx2qrex4s0vd"
+path="res://.godot/imported/Whoosh Sound Effect 6-cut-1.15x.mp3-2fa903655e51c26f6e2ccd184c6e2346.mp3str"
+
+[deps]
+
+source_file="res://Asset/Sound/Whoosh Sound Effect 6-cut-1.15x.mp3"
+dest_files=["res://.godot/imported/Whoosh Sound Effect 6-cut-1.15x.mp3-2fa903655e51c26f6e2ccd184c6e2346.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
