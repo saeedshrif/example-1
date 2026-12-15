@@ -170,6 +170,8 @@ radius = 118.08578
 
 [node name="Slime" type="CharacterBody2D" unique_id=1193165984]
 scale = Vector2(2, 2)
+collision_layer = 2
+collision_mask = 7
 script = ExtResource("1_swwnm")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=882609362]
@@ -181,6 +183,7 @@ autoplay = "Ista"
 shape = SubResource("RectangleShape2D_qkdds")
 
 [node name="Sight" type="Area2D" parent="." unique_id=1411205868]
+collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Sight" unique_id=1900316504]
 shape = SubResource("CircleShape2D_3q1si")

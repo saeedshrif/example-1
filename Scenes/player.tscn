@@ -428,6 +428,7 @@ size = Vector2(10, 7)
 size = Vector2(15, 15)
 
 [node name="Player" type="CharacterBody2D" unique_id=477500951]
+collision_mask = 6
 script = ExtResource("1_cvnsp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=490667248]
@@ -446,6 +447,8 @@ volume_db = -6.804
 
 [node name="HitBox" type="Area2D" parent="." unique_id=344383437]
 position = Vector2(8, -1)
+collision_layer = 0
+collision_mask = 2
 metadata/_edit_group_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitBox" unique_id=758476231]

@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://oy1vv7su6q4r"]
 
+[ext_resource type="Script" uid="uid://d0ynljxc67cn" path="res://Script/healts.gd" id="1_dnbxs"]
 [ext_resource type="Texture2D" uid="uid://4n53n86w0r73" path="res://Asset/Sprite/UI/LifeBarMiniUnder.png" id="1_mywrm"]
 [ext_resource type="Texture2D" uid="uid://b3q1rmbg0p2ew" path="res://Asset/Sprite/UI/LifeBarMiniProgress.png" id="2_dnbxs"]
 
 [node name="Healts" type="Node2D" unique_id=743128951]
+script = ExtResource("1_dnbxs")
 
 [node name="Healts_Done" type="Sprite2D" parent="." unique_id=1167007518]
 texture = ExtResource("1_mywrm")

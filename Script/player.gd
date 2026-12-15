@@ -32,6 +32,9 @@ func _ready() -> void:
 	# بدون گراویتی و بدون "زمین/سقف" -> حالت top-down
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
+	# اسلایم از روی این گروه می‌فهمه که ما پلیر هستیم
+	add_to_group("player")
+
 	_setup_inputs()
 
 	# انیمیشن‌های حمله نباید لوپ بشن، وگرنه animation_finished صدا زده نمیشه
