@@ -458,3 +458,5 @@ shape = SubResource("RectangleShape2D_3q1si")
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1722981320]
 limit_left = 0
 limit_top = 0
+limit_right = 4700
+limit_bottom = 1440
