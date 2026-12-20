@@ -169,9 +169,9 @@ size = Vector2(18, 16)
 radius = 118.08578
 
 [node name="Slime" type="CharacterBody2D" unique_id=1193165984]
-scale = Vector2(2, 2)
+scale = Vector2(2.3, 2.3)
 collision_layer = 2
-collision_mask = 7
+collision_mask = 6
 script = ExtResource("1_swwnm")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=882609362]

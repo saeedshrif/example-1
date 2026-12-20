@@ -16,6 +16,14 @@ extends CharacterBody2D
 @export var hitbox_right: Vector2 = Vector2(8, -1)
 @export var hitbox_up: Vector2 = Vector2(0, -9)
 @export var hitbox_down: Vector2 = Vector2(0, 9)
+
+@export_group("Slow (Goo)")
+## سرعت کند شدن موقع رفتن توی لزجی. بیشتر = زودتر کند میشه
+@export var slow_in_rate: float = 8.0
+## سرعت برگشتن به سرعت عادی بعد از خروج. کمتر = خروج نرم‌تر و "ملو"تر
+@export var slow_out_rate: float = 1.2
+## انیمیشن دویدن هم موقع کندی، کند پخش بشه؟
+@export var slow_animation: bool = true
 @export_group("")
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -26,6 +34,11 @@ enum State { NORMAL, ATTACK }
 
 var state: State = State.NORMAL
 var facing: String = "Done"   # Up / Done / R
+
+## ضریب سرعت فعلی. ۱ = سرعت عادی، ۰٫۳ = خیلی کند
+var speed_multiplier: float = 1.0
+## هر چیزی که پلیر رو کند کرده: { نود: ضریب }. مثلاً { slime: 0.35 }
+var slow_sources: Dictionary = {}
 
 
 func _ready() -> void:
@@ -51,7 +64,9 @@ func _ready() -> void:
 	_play("Ista_" + facing)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_update_speed_multiplier(delta)
+
 	match state:
 		State.NORMAL:
 			_handle_movement()
@@ -70,10 +85,12 @@ func _handle_movement() -> void:
 
 	if dir == Vector2.ZERO:
 		velocity = Vector2.ZERO
+		sprite.speed_scale = 1.0
 		_play("Ista_" + facing)
 	else:
-		velocity = dir * speed   # get_vector خودش نرمال می‌کنه، پس قطری سریع‌تر نمیشه
+		velocity = dir * speed * speed_multiplier   # get_vector خودش نرمال می‌کنه، پس قطری سریع‌تر نمیشه
 		_update_facing(dir)
+		sprite.speed_scale = speed_multiplier if slow_animation else 1.0
 		_play("Run_" + facing)
 
 	move_and_slide()
@@ -101,6 +118,7 @@ func _start_attack() -> void:
 	state = State.ATTACK
 	sondattak.play()
 	velocity = Vector2.ZERO
+	sprite.speed_scale = 1.0   # حمله همیشه با سرعت عادی پخش بشه
 	sprite.play("Attak_" + facing)
 	hitbox.set_deferred("monitoring", true)   # HitBox رو روشن کن
 
@@ -109,6 +127,35 @@ func _on_animation_finished() -> void:
 	if state == State.ATTACK:
 		state = State.NORMAL
 		hitbox.set_deferred("monitoring", false)   # HitBox رو خاموش کن
+
+
+# ---------------------------------------------------------------- کند شدن (لزجی)
+
+## یه چیز (مثل اسلایم) می‌گه "تا وقتی توی من هستی، سرعتت بشه factor برابر"
+## اسلایم تا وقتی پلیر توشه هر فریم این تابع رو صدا می‌زنه
+func set_slow(source: Node, factor: float) -> void:
+	slow_sources[source] = factor
+
+
+## اون چیز می‌گه "دیگه توی من نیستی"
+func clear_slow(source: Node) -> void:
+	slow_sources.erase(source)
+
+
+func _update_speed_multiplier(delta: float) -> void:
+	# منبع‌هایی که از بازی پاک شدن (مثلاً اسلایم مرده) رو دور بنداز
+	for source in slow_sources.keys():
+		if not is_instance_valid(source):
+			slow_sources.erase(source)
+
+	# اگه چند تا لزجی همزمان باشه، کندترینش حساب میشه
+	var target_multiplier := 1.0
+	for factor in slow_sources.values():
+		target_multiplier = minf(target_multiplier, factor)
+
+	# رفتن توی لزجی سریعه، ولی بیرون اومدن آروم و نرمه
+	var rate := slow_in_rate if target_multiplier < speed_multiplier else slow_out_rate
+	speed_multiplier = move_toward(speed_multiplier, target_multiplier, rate * delta)
 
 
 # ---------------------------------------------------------------- هیت‌باکس

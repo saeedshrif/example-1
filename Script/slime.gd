@@ -14,6 +14,20 @@ extends CharacterBody2D
 ## بیشتر = دورتر می‌ایسته. کمتر = نزدیک‌تر
 @export var stop_distance: float = 60.0
 
+@export_group("Repel")
+## وقتی پلیر از این فاصله به اسلایم نزدیک‌تر شد، اسلایم آروم از اون دور میشه.
+## (اگه از stop_distance بیشتر باشه، خودکار همون stop_distance حساب میشه)
+@export var repel_distance: float = 45.0
+## حداکثر سرعت دور شدن، وقتی پلیر درست روی اسلایم باشه.
+## هر چی پلیر دورتر باشه نیرو کمتر میشه، پس هل دادنش نرمه. عدد کمتر = آروم‌تر
+@export var repel_speed: float = 80.0
+
+@export_group("Goo")
+## وقتی بدن پلیر از این فاصله (از مرکز اسلایم) نزدیک‌تر شد، پلیر لزج حس می‌کنه و کند میشه
+@export var goo_radius: float = 36.0
+## ضریب سرعت پلیر توی لزجی. ۱ = بدون اثر، ۰٫۳۵ = ۳۵٪ سرعت، ۰ = کاملاً گیر می‌کنه
+@export_range(0.0, 1.0) var goo_slow_factor: float = 0.35
+
 @export_group("Hit Effect")
 ## رنگی که موقع ضربه روی اسپرایت میاد
 @export var hit_color: Color = Color(1.0, 0.2, 0.2)
@@ -54,6 +68,9 @@ var invincible_left: float = 0.0
 var target: Node2D = null
 ## وقتی به فاصله‌ی مناسب از پلیر رسید true میشه (بعداً برای حمله ازش استفاده می‌کنیم)
 var target_in_reach: bool = false
+
+## پلیری که الان توی لزجی ماست (برای اینکه موقع خروج یا مرگ آزادش کنیم)
+var goo_target: Node = null
 
 ## سرعت پرتاب شدن به خاطر ضربه (جدا از سرعت دنبال کردن)
 var knockback_velocity: Vector2 = Vector2.ZERO
@@ -104,6 +121,11 @@ void fragment() {
 	sprite.material = flash_material
 
 
+## وقتی اسلایم از بازی پاک میشه، مطمئن شو پلیر گیر نکرده
+func _exit_tree() -> void:
+	_release_goo()
+
+
 # ---------------------------------------------------------------- دیدن پلیر (Sight)
 
 func _on_sight_body_entered(body: Node2D) -> void:
@@ -128,9 +150,11 @@ func _physics_process(delta: float) -> void:
 	# سرعت پرتاب شدن کم‌کم به صفر می‌رسه
 	knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, knockback_friction * delta)
 
-	# سرعت نهایی = دنبال کردن + پرتاب شدن
-	velocity = _get_chase_velocity(delta) + knockback_velocity
+	# سرعت نهایی = دنبال کردن + دفع از پلیر + پرتاب شدن
+	velocity = _get_chase_velocity(delta) + _get_repel_velocity() + knockback_velocity
 	move_and_slide()
+
+	_update_goo()
 
 
 ## سرعتی که اسلایم برای رسیدن به پلیر لازم داره (یا صفر اگه نباید حرکت کنه)
@@ -155,6 +179,48 @@ func _get_chase_velocity(delta: float) -> Vector2:
 	# این min باعث میشه از نقطه‌ی توقف رد نشه و لرزش نکنه
 	var speed := minf(chase_speed, (distance - stop_distance) / delta)
 	return to_target.normalized() * speed
+
+
+## اگه بدن پلیر توی goo_radius باشه کندش می‌کنه، وگرنه آزادش می‌کنه
+func _update_goo() -> void:
+	var inside := false
+	if not is_dead and is_instance_valid(target):
+		inside = global_position.distance_to(_get_target_point()) <= goo_radius
+
+	if inside and target.has_method("set_slow"):
+		target.set_slow(self, goo_slow_factor)
+		goo_target = target
+	else:
+		_release_goo()
+
+
+## کندی‌ای که روی پلیر گذاشتیم رو برمی‌داره (خود پلیر بعدش آروم به سرعت عادی برمی‌گرده)
+func _release_goo() -> void:
+	if is_instance_valid(goo_target) and goo_target.has_method("clear_slow"):
+		goo_target.clear_slow(self)
+	goo_target = null
+
+
+## اگه پلیر خیلی به اسلایم نزدیک (یا روش) باشه، اسلایم آروم ازش دور میشه.
+## نیرو از صفر (توی لبه‌ی repel_distance) شروع میشه و هر چی پلیر نزدیک‌تر بشه بیشتر میشه
+func _get_repel_velocity() -> Vector2:
+	if is_dead or not is_instance_valid(target):
+		return Vector2.ZERO
+
+	# دایره‌ی دفع باید از دایره‌ی توقف کوچیک‌تر باشه، وگرنه دنبال کردن و دفع با هم می‌جنگن
+	var radius := minf(repel_distance, stop_distance)
+	var away := global_position - _get_target_point()
+	var distance := away.length()
+
+	if distance >= radius:
+		return Vector2.ZERO
+
+	# اگه دقیقاً روی هم بودن جهت نداریم، یه جهت دلخواه انتخاب کن
+	if distance < 0.001:
+		away = Vector2.RIGHT
+
+	var strength := 1.0 - distance / radius   # ۰ = لبه‌ی دایره ... ۱ = دقیقاً روی هم
+	return away.normalized() * repel_speed * strength
 
 
 ## نقطه‌ای که اسلایم به سمتش می‌ره: وسط CollisionShape2D با اسم "body" توی پلیر
@@ -210,6 +276,7 @@ func _apply_knockback(source_position: Vector2) -> void:
 
 func _die() -> void:
 	is_dead = true
+	_release_goo()   # پلیر دیگه توی لزجی گیر نمی‌کنه (آروم به سرعت عادی برمی‌گرده)
 	target = null
 	# برخورد رو خاموش کن تا جسد جلوی پلیر رو نگیره و دوباره ضربه نخوره.
 	# set_deferred چون این تابع از داخل سیگنال فیزیک صدا زده میشه

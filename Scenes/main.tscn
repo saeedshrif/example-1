@@ -7,12 +7,10 @@
 [node name="Main" type="Node2D" unique_id=2130570826]
 
 [node name="MapEditor" parent="." unique_id=1269347782 instance=ExtResource("3_8gbba")]
-position = Vector2(-9, -300)
+position = Vector2(6, 2)
 
 [node name="Player" parent="." unique_id=477500951 instance=ExtResource("1_jjgbg")]
-z_index = 1
-position = Vector2(540, 298)
-scale = Vector2(4, 4)
+position = Vector2(204, 262)
 
 [node name="Slime" parent="." unique_id=1193165984 instance=ExtResource("2_bo1nx")]
-position = Vector2(844, 347)
+position = Vector2(577, 200)
