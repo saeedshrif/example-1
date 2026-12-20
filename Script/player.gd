@@ -47,6 +47,8 @@ func _ready() -> void:
 
 	# اسلایم از روی این گروه می‌فهمه که ما پلیر هستیم
 	add_to_group("player")
+	# برگ‌های درخت از روی این گروه می‌فهمن باید برای ما کم‌رنگ بشن
+	add_to_group("see_through")
 
 	_setup_inputs()
 

@@ -84,6 +84,9 @@ var flash_tween: Tween
 func _ready() -> void:
 	health = max_health
 
+	# برگ‌های درخت از روی این گروه می‌فهمن باید برای ما کم‌رنگ بشن
+	add_to_group("see_through")
+
 	# بدون گراویتی، حالت top-down
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
