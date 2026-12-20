@@ -204,25 +204,25 @@ sources/3 = SubResource("TileSetAtlasSource_3t812")
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8vfun"]
 texture = ExtResource("7_klxr7")
 1:0/0 = 0
-1:0/0/z_index = 3
+1:0/0/z_index = 2
 2:0/0 = 0
-2:0/0/z_index = 3
+2:0/0/z_index = 2
 0:1/0 = 0
-0:1/0/z_index = 3
+0:1/0/z_index = 2
 1:1/0 = 0
-1:1/0/z_index = 3
+1:1/0/z_index = 2
 2:1/0 = 0
-2:1/0/z_index = 3
+2:1/0/z_index = 2
 3:1/0 = 0
-3:1/0/z_index = 3
+3:1/0/z_index = 2
 0:2/0 = 0
-0:2/0/z_index = 3
+0:2/0/z_index = 2
 1:2/0 = 0
-1:2/0/z_index = 3
+1:2/0/z_index = 2
 2:2/0 = 0
-2:2/0/z_index = 3
+2:2/0/z_index = 2
 3:2/0 = 0
-3:2/0/z_index = 3
+3:2/0/z_index = 2
 0:3/0 = 0
 1:3/0 = 0
 1:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(3.7770329, -5.755479, 8, -8, 8, 8, -1.978447, 8, 2.6978817, 2.8777409)
@@ -256,7 +256,7 @@ tile_map_data = PackedByteArray("AAAGAAIAAAAAAAEAAAAGAAMAAAAAAAIAAAAGAAQAAAAAAAM
 tile_set = SubResource("TileSet_718st")
 
 [node name="Player" parent="." unique_id=477500951 instance=ExtResource("3_kqkv5")]
-z_index = 2
+z_index = 1
 position = Vector2(299, 334)
 
 [node name="Enemis" type="Node2D" parent="." unique_id=590948356]
