@@ -24,13 +24,34 @@ extends CharacterBody2D
 @export var slow_out_rate: float = 1.2
 ## انیمیشن دویدن هم موقع کندی، کند پخش بشه؟
 @export var slow_animation: bool = true
+
+@export_group("Footsteps")
+## اسم نود TileMapLayer زمین (همونی که چمن و سنگ‌فرش توشه). خودکار پیداش می‌کنه
+@export var ground_layer_name: StringName = &"TileMapLayer_Map"
+## شماره‌ی سورس‌های TileSet که صداشون "سنگ" هست. بقیه‌ی زمین‌ها = چمن (Path_Tile = 1)
+@export var rock_source_ids: Array[int] = [1]
+## بلندی صدا (دسی‌بل). فایل چمن خیلی کم‌صداتر از سنگ ضبط شده، برای همین جبران شده
+@export var grass_volume_db: float = 11.0
+@export var rock_volume_db: float = -4.0
+## چند ثانیه طول بکشه تا صدا نرم وارد یا خارج بشه
+@export var footstep_fade_time: float = 0.15
+## کمتر از این سرعت واقعی (پیکسل بر ثانیه) یعنی ایستاده (مثلاً چسبیده به دیوار)
+@export var footstep_min_speed: float = 15.0
+## موقع کند شدن توی لزجی، صدا تا چه حد "کلفت" بشه (۱ = بدون تغییر، کمتر = کلفت‌تر)
+@export_range(0.1, 1.0) var slow_min_pitch: float = 0.6
+## موقع کند شدن توی لزجی، صدا تا چه حد آروم بشه (۱ = بدون تغییر)
+@export_range(0.0, 1.0) var slow_min_volume: float = 0.5
 @export_group("")
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var sondattak: AudioStreamPlayer2D = $Sond_Attak
 @onready var hitbox: Area2D = $HitBox
+@onready var feet_shape: CollisionShape2D = $body
+@onready var walk_grass: AudioStreamPlayer2D = $Walk_Grass
+@onready var walk_rock: AudioStreamPlayer2D = $Walk_Rock
 
 enum State { NORMAL, ATTACK }
+enum Ground { GRASS, ROCK }
 
 var state: State = State.NORMAL
 var facing: String = "Done"   # Up / Done / R
@@ -39,6 +60,12 @@ var facing: String = "Done"   # Up / Done / R
 var speed_multiplier: float = 1.0
 ## هر چیزی که پلیر رو کند کرده: { نود: ضریب }. مثلاً { slime: 0.35 }
 var slow_sources: Dictionary = {}
+
+## ۰ تا ۱: صدای راه رفتن روی چمن / سنگ چقدر "روشنه" (برای وارد و خارج شدن نرم)
+var _grass_fade: float = 0.0
+var _rock_fade: float = 0.0
+var _ground_layer: TileMapLayer
+var _ground_search_done: bool = false
 
 
 func _ready() -> void:
@@ -63,6 +90,12 @@ func _ready() -> void:
 	hitbox.body_entered.connect(_on_hitbox_body_entered)
 	_update_hitbox()
 
+	# صدای راه رفتن باید تکرار بشه (فایل‌ها ۱۰ ثانیه‌ان و لوپ نیستن)
+	for sound in [walk_grass, walk_rock]:
+		var mp3 := sound.stream as AudioStreamMP3
+		if mp3:
+			mp3.loop = true
+
 	_play("Ista_" + facing)
 
 
@@ -78,6 +111,8 @@ func _physics_process(delta: float) -> void:
 			# موقع حمله جا می‌ایسته
 			velocity = Vector2.ZERO
 			move_and_slide()
+
+	_update_footsteps(delta)
 
 
 # ---------------------------------------------------------------- حرکت
@@ -158,6 +193,59 @@ func _update_speed_multiplier(delta: float) -> void:
 	# رفتن توی لزجی سریعه، ولی بیرون اومدن آروم و نرمه
 	var rate := slow_in_rate if target_multiplier < speed_multiplier else slow_out_rate
 	speed_multiplier = move_toward(speed_multiplier, target_multiplier, rate * delta)
+
+
+# ---------------------------------------------------------------- صدای راه رفتن
+
+## هر فریم: بر اساس اینکه راه میری یا نه و روی چه زمینی هستی، صدای مناسب رو نرم روشن/خاموش می‌کنه
+func _update_footsteps(delta: float) -> void:
+	# فقط وقتی واقعاً داریم جابه‌جا میشیم (نه وقتی چسبیدیم به دیوار یا داریم حمله می‌کنیم)
+	var walking := state == State.NORMAL and get_real_velocity().length() >= footstep_min_speed
+
+	var ground := _get_ground()
+	var step := delta / maxf(footstep_fade_time, 0.01)
+	_grass_fade = move_toward(_grass_fade, 1.0 if walking and ground == Ground.GRASS else 0.0, step)
+	_rock_fade = move_toward(_rock_fade, 1.0 if walking and ground == Ground.ROCK else 0.0, step)
+
+	# توی لزجی (speed_multiplier کمتر از ۱) صدا کلفت‌تر و آروم‌تر میشه.
+	# چون speed_multiplier خودش نرم برمی‌گرده، صدا هم نرم به حالت عادی برمی‌گرده
+	var slow := clampf(speed_multiplier, 0.0, 1.0)
+	var pitch := lerpf(slow_min_pitch, 1.0, slow)
+	var loudness := lerpf(slow_min_volume, 1.0, slow)
+
+	_apply_step_sound(walk_grass, _grass_fade, grass_volume_db, pitch, loudness)
+	_apply_step_sound(walk_rock, _rock_fade, rock_volume_db, pitch, loudness)
+
+
+func _apply_step_sound(sound: AudioStreamPlayer2D, fade: float, base_db: float, pitch: float, loudness: float) -> void:
+	if fade <= 0.0:
+		if sound.playing:
+			sound.stop()
+		return
+
+	if not sound.playing:
+		sound.play()
+	sound.pitch_scale = pitch
+	sound.volume_db = base_db + linear_to_db(fade * loudness)
+
+
+## زیر پای پلیر چه زمینیه؟ (از روی شماره‌ی سورس تایل توی TileMapLayer زمین)
+func _get_ground() -> Ground:
+	# اولین بار لایه‌ی زمین رو با اسمش پیدا کن و نگه دار
+	if not is_instance_valid(_ground_layer) and not _ground_search_done:
+		_ground_search_done = true
+		_ground_layer = get_tree().current_scene.find_child(ground_layer_name, true, false) as TileMapLayer
+		if _ground_layer == null:
+			push_warning("لایه‌ی زمین پیدا نشد: " + str(ground_layer_name))
+
+	if _ground_layer == null:
+		return Ground.GRASS
+
+	# از موقعیت پاهای پلیر (نود body) استفاده می‌کنیم، نه وسط اسپرایت
+	var cell := _ground_layer.local_to_map(_ground_layer.to_local(feet_shape.global_position))
+	if _ground_layer.get_cell_source_id(cell) in rock_source_ids:
+		return Ground.ROCK
+	return Ground.GRASS
 
 
 # ---------------------------------------------------------------- هیت‌باکس
