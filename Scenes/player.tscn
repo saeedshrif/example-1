@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://dqkdiweujinr4" path="res://Script/player.gd" id="1_cvnsp"]
 [ext_resource type="Texture2D" uid="uid://bc4evry735meo" path="res://Asset/Sprite/Player/Player.png" id="1_v0iea"]
 [ext_resource type="AudioStream" uid="uid://vx2qrex4s0vd" path="res://Asset/Sound/Whoosh Sound Effect 6-cut-1.15x.mp3" id="3_6t5aa"]
+[ext_resource type="AudioStream" uid="uid://wodwon0vkahb" path="res://Asset/Sound/Walk_Grass.mp3" id="4_fkybt"]
+[ext_resource type="AudioStream" uid="uid://cbggrrpj1j5cs" path="res://Asset/Sound/Walk_Rock.mp3" id="5_x3wgy"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cvnsp"]
 atlas = ExtResource("1_v0iea")
@@ -460,3 +462,9 @@ limit_left = 0
 limit_top = 0
 limit_right = 4750
 limit_bottom = 1440
+
+[node name="Walk_Grass" type="AudioStreamPlayer2D" parent="." unique_id=1396897169]
+stream = ExtResource("4_fkybt")
+
+[node name="Walk_Rock" type="AudioStreamPlayer2D" parent="." unique_id=355788612]
+stream = ExtResource("5_x3wgy")
