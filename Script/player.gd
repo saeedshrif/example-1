@@ -224,9 +224,19 @@ func _apply_step_sound(sound: AudioStreamPlayer2D, fade: float, base_db: float, 
 		return
 
 	if not sound.playing:
-		sound.play()
+		# هر بار از یه نقطه‌ی رندوم فایل شروع کن، نه از اول
+		sound.play(_random_start(sound))
 	sound.pitch_scale = pitch
 	sound.volume_db = base_db + linear_to_db(fade * loudness)
+
+
+## یه نقطه‌ی شروع رندوم توی فایل صدا برمی‌گردونه (برای چمن و سنگ)
+func _random_start(sound: AudioStreamPlayer2D) -> float:
+	if sound.stream == null:
+		return 0.0
+	var length := sound.stream.get_length()
+	# ۱ ثانیه از آخر فایل رو کنار می‌ذاریم که شروع رندوم نیفته درست آخر فایل
+	return randf_range(0.0, maxf(length - 1.0, 0.0))
 
 
 ## زیر پای پلیر چه زمینیه؟ (از روی شماره‌ی سورس تایل توی TileMapLayer زمین)
